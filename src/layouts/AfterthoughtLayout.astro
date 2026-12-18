@@ -1,0 +1,176 @@
+---
+import Layout from "./Layout.astro";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    entry: CollectionEntry<"reflexiones">;
+}
+
+const { entry } = Astro.props;
+
+const locale = entry.data.lang === "es" ? "es-MX" : "en-US";
+const backHref =
+    entry.data.lang === "es" ? "/reflexiones/" : "/en/afterthoughts/";
+
+const backLabel =
+    entry.data.lang === "es"
+        ? "← Volver a Reflexiones"
+        : "← Back to Afterthoughts";
+---
+
+<Layout
+    lang={entry.data.lang}
+    title={entry.data.title}
+    description={entry.data.description}
+>
+    <main class="afterthought">
+        <article>
+            <header class="afterthought__header">
+                <nav class="afterthought__nav">
+                    <a href={backHref}>{backLabel}</a>
+
+                    <span aria-hidden="true">|</span>
+
+                    <a href={entry.data.lang === "es" ? "/" : "/en/"}>
+                        {entry.data.lang === "es" ? "CV" : "CV"}
+                    </a>
+                </nav>
+
+                <h1>{entry.data.title}</h1>
+
+                <p class="afterthought__description">
+                    {entry.data.description}
+                </p>
+
+                <div class="afterthought__meta">
+                    <time datetime={entry.data.date.toISOString()}>
+                        {entry.data.date.toLocaleDateString(locale, {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                        })}
+                    </time>
+
+                    <span aria-hidden="true">|</span>
+
+                    <span>{entry.data.author}</span>
+                </div>
+
+                {entry.data.tags.length > 0 && (
+                    <ul class="afterthought__tags">
+                        {entry.data.tags.map((tag) => (
+                            <li>{tag}</li>
+                        ))}
+                    </ul>
+                )}
+            </header>
+
+            <div class="afterthought__content">
+                <slot />
+            </div>
+        </article>
+    </main>
+</Layout>
+
+<style>
+    .afterthought {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 4rem 1.5rem;
+    }
+
+    .afterthought__header {
+        margin-bottom: 3rem;
+    }
+    .afterthought__nav {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .afterthought__back {
+        display: inline-block;
+        margin-bottom: 1.5rem;
+    }
+
+    .afterthought__header h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2.25rem, 6vw, 4rem);
+        line-height: 1;
+    }
+
+    .afterthought__description {
+        margin: 0 0 1.5rem;
+        font-size: 1.15rem;
+        line-height: 1.6;
+    }
+
+    .afterthought__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        font-size: 0.9rem;
+        opacity: 0.7;
+    }
+
+    .afterthought__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0;
+        margin: 1.5rem 0 0;
+        list-style: none;
+    }
+
+    .afterthought__tags li {
+        padding: 0.25rem 0.6rem;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        font-size: 0.8rem;
+    }
+
+    .afterthought__content {
+        line-height: 1.75;
+    }
+
+    .afterthought__content :global(h2) {
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        font-size: 1.6rem;
+    }
+
+    .afterthought__content :global(h3) {
+        margin-top: 2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .afterthought__content :global(p) {
+        margin: 0 0 1.4rem;
+    }
+
+    .afterthought__content :global(ul),
+    .afterthought__content :global(ol) {
+        padding-left: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .afterthought__content :global(code) {
+        font-family: monospace;
+    }
+
+    .afterthought__content :global(pre) {
+        overflow-x: auto;
+        padding: 1rem;
+        margin: 1.5rem 0;
+        border: 1px solid currentColor;
+        border-radius: 0.5rem;
+    }
+
+    .afterthought__content :global(blockquote) {
+        margin: 1.5rem 0;
+        padding-left: 1rem;
+        border-left: 3px solid currentColor;
+        opacity: 0.85;
+    }
+</style>

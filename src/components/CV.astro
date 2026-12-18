@@ -1,5 +1,9 @@
 ---
 const { cv, lang } = Astro.props;
+const experienceGroups = [
+    { id: "experiencia", key: "experience", jobs: cv.experience },
+    { id: "otra-experiencia", key: "otherExperience", jobs: cv.otherExperience ?? [] },
+].filter((group) => group.jobs.length > 0);
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
@@ -70,9 +74,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
         <nav aria-label={cv.ui.navigationLabel}>
             <a href="#perfil">{cv.ui.sections.profile}</a>
-            <a href="#experiencia">{cv.ui.sections.experience}</a>
+            {experienceGroups.map((group) => (
+                <a href={`#${group.id}`}>{cv.ui.sections[group.key]}</a>
+            ))}
             <a href="#habilidades">{cv.ui.sections.skills}</a>
             <a href="#formacion">{cv.ui.sections.education}</a>
+            {cv.showReflections && (
+                <a href={lang === "es" ? "/reflexiones/" : "/en/afterthoughts/"}>
+                    {cv.ui.sections.afterthoughts}
+                </a>
+            )}
             <a href="#idiomas">{cv.ui.sections.languages}</a>
         </nav>
     </header>
@@ -82,39 +93,58 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
             <p class="intro">{cv.profile[0]}</p>
             <p class="current-focus">{cv.profile[1]}</p>
         </section>
-        <section id="experiencia" aria-labelledby="experiencia-heading">
-            <h2 id="experiencia-heading">{cv.ui.headings.experience}</h2>
-            <article>
-                <header class="job-header">
-                    <div>
-                        <h3>{cv.experience.company}</h3>
-                        <p class="job-role">{cv.experience.role}</p>
-                    </div>
-                    <p class="dates">
-                        <time datetime={cv.experience.start}>
-                            {cv.experience.start}
-                        </time>
-                        <span aria-hidden="true"> — </span>
-                        <span class="sr-only"> a </span>
-                        <time datetime={cv.experience.end}>
-                            {cv.experience.end}
-                        </time>
-                    </p>
-                </header>
-                <ul class="contributions">
-                    {cv.experience.contributions.map(([title, description]) => (
-                        <li>
-                            <h4>{title}</h4>
-                            <p>{description}</p>
-                        </li>
-                    ))}
-                </ul>
-                <div class="technologies">
-                    <h4>{cv.ui.technologies}</h4>
-                    <p>{cv.experience.technologies}</p>
-                </div>
-            </article>
-        </section>
+        {experienceGroups.map((group) => (
+            <section id={group.id} aria-labelledby={`${group.id}-heading`}>
+                <h2 id={`${group.id}-heading`}>{cv.ui.headings[group.key]}</h2>
+                {group.jobs.map((job) => (
+                    <article>
+                        {job.company && (
+                            <header class="job-header">
+                                <div>
+                                    <h3>{job.company}</h3>
+                                    <p class="job-role">{job.role}</p>
+                                    {job.location && (
+                                        <p class="job-location">{job.location}</p>
+                                    )}
+                                </div>
+                                {job.start && (
+                                    <p class="dates">
+                                        <time datetime={job.start}>{job.start}</time>
+                                        {job.end && (
+                                            <>
+                                                <span aria-hidden="true"> — </span>
+                                                <span class="sr-only">{lang === "es" ? " a " : " to "}</span>
+                                                {/^\d{4}$/.test(job.end) ? (
+                                                    <time datetime={job.end}>{job.end}</time>
+                                                ) : (
+                                                    <span>{job.end}</span>
+                                                )}
+                                            </>
+                                        )}
+                                    </p>
+                                )}
+                            </header>
+                        )}
+                        {job.contributions?.length > 0 && (
+                            <ul class="contributions">
+                                {job.contributions.map(([title, description]) => (
+                                    <li>
+                                        <h4>{title}</h4>
+                                        {description && <p>{description}</p>}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {job.technologies && (
+                            <div class="technologies">
+                                <h4>{cv.ui.technologies} {job.company}</h4>
+                                <p>{job.technologies}</p>
+                            </div>
+                        )}
+                    </article>
+                ))}
+            </section>
+        ))}
         <section id="habilidades" aria-labelledby="habilidades-heading">
             <h2 id="habilidades-heading">{cv.ui.headings.skills}</h2>
             <dl class="skills">

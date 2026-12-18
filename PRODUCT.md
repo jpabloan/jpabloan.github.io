@@ -30,7 +30,7 @@ Spanish is the initial content language. Leave room in the architecture for Engl
 - Do not expose a personal email address or phone number on the public website, including its shipped source or assets.
 - Do not present Med Assist yet: it remains under development.
 - Preserve content accuracy. Never invent achievements, metrics, technologies, projects, or experience.
-- Use the existing Astro stack and support static deployment to GitHub Pages under `/cv/`. The current configuration specifies `https://jpabloan.github.io` with base `/cv`.
+- Use the existing Astro stack and support static deployment to GitHub Pages at the site root, https://jpabloan.github.io (no `base` path).
 - Keep the site responsive, accessible, and fast. Avoid unnecessary JavaScript and excessive animation; any motion should be minimal and functional.
 - Follow the repository's background development-server workflow: `astro dev --background`, with `astro dev stop`, `astro dev status`, and `astro dev logs` for management.
 
@@ -58,4 +58,4 @@ The site must be accessible and responsive across screen sizes. Spanish comes fi
 
 ## Confirmed implementation update
 
-The initial public version links only to https://github.com/jpabloan. Omit LinkedIn and all contact placeholders or mechanisms until the user supplies and authorizes them. Verified Spanish CV content supplied during shape is stored in src/data/cv.ts: Monterrey location, Enviatodo 2021–2026, six contributions, technologies, skills, self-directed education and languages. These confirmations supersede earlier open-input and contact requirements above.
+The initial public version links only to https://github.com/jpabloan. Omit LinkedIn and all contact placeholders or mechanisms until the user supplies and authorizes them. Verified Spanish CV content supplied during shape is stored in src/data/cv.ts: Estado de México location, Enviatodo 2021–2026 (job based in Monterrey), six contributions, technologies, skills, self-directed education and languages. These confirmations supersede earlier open-input and contact requirements above.

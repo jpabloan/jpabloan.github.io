@@ -1,0 +1,28 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+
+import AfterthoughtLayout from "../../layouts/AfterthoughtLayout.astro";
+
+export async function getStaticPaths() {
+    const reflexiones = await getCollection(
+        "reflexiones",
+        ({ data }) => !data.draft && data.lang === "es",
+    );
+
+    return reflexiones.map((entry) => ({
+        params: { slug: entry.id },
+        props: { entry },
+    }));
+}
+
+interface Props {
+    entry: CollectionEntry<"reflexiones">;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<AfterthoughtLayout entry={entry}>
+    <Content />
+</AfterthoughtLayout>
